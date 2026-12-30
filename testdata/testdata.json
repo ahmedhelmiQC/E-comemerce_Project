@@ -1,0 +1,21 @@
+{
+"login":{
+        "email" : "original.ahmed99@gmail.com",
+        "password": "Ahmed@123"
+        } ,
+
+"products":[
+       "ZARA COAT 3", "ADIDAS ORIGINAL","EXITED PRODUCT"
+        ] ,
+
+ "payment": {
+        "CreditCardNumber" : "5555 9931 9292 7878",
+        "Cvv" : "564",
+        "name"    : "ahmed helmi",
+        "coupon"  : "123456",
+        "country" : "fra",
+        "suggcountry" :"France"
+         }
+
+
+}
