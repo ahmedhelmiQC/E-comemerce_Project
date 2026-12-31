@@ -19,12 +19,12 @@ export type Shop = {
     dashboard: DashboardPage;
     cart     : CartPage;
     payment  : PaymentPage;
-    data     : testdata;
+    data     : TestData;
     credentials: { email: string; password: string };
 
 }
 
-export type testdata = {
+export type TestData = {
     login:{
         email:string;
         password:string
@@ -41,11 +41,13 @@ export type testdata = {
     }    
 }
 
-const readTestData = (): testdata =>{
-    const filePath = path.resolve(__dirname, "./testdata/testdata.json");
-    return JSON.parse(fs.readFileSync(filePath , "utf8")) as testdata;
+const readTestData = (): TestData =>{
+    const filePath = path.resolve(__dirname, "../testdata/testdata.json");
+    return JSON.parse(fs.readFileSync(filePath , "utf8")) as TestData;
 
     } ;
+
+export const testData = readTestData();
 
 const readCredentials = (): Shop["credentials"] => {
     const email = process.env.EMAIL;
@@ -64,7 +66,7 @@ export const test = base.extend<{shop: Shop}>({
             dashboard: new DashboardPage(page),
             cart     : new CartPage(page),
             payment  : new PaymentPage(page),
-            data     : readTestData(),
+            data     : testData,
             credentials: readCredentials()
         })
     }
