@@ -1,0 +1,18 @@
+ [
+        {
+    "userEmail":"original.ahmed99@gmail.com",
+    "userPassword": "Ahmed@123",
+    "productName": "iphone 13 pro" 
+        }
+    ,
+    {
+     "userEmail":"ahmed.systemtester@gmail.com",
+    "userPassword": "Ahmed@123",
+    "productName": "ZARA COAT 3" 
+    },
+     {
+     "userEmail":"ahmed.systemtester@gmail.com",
+    "userPassword": "Ahmed@123",
+    "productName": "ADIDAS ORIGINAL" 
+    }
+]

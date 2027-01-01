@@ -1,75 +1,87 @@
-import fs from 'fs';
-import path from 'path';
-import {test as base} from "@playwright/test";
-import dotenv from 'dotenv';
+    import fs from 'fs';
+    import path from 'path';
+    import {test as base} from "@playwright/test";
+    import dotenv from 'dotenv';
 
-const envPath = path.resolve(__dirname, "..", ".env");
-dotenv.config({ path: envPath });
-
-
-import { LoginPage } from "../Pages/LoginPage";
-import { DashboardPage } from "../Pages/DashboardPage";
-import { CartPage } from "../Pages/CartPage";
-import { PaymentPage} from "../Pages/PaymentPage"
-// import testdata from "../testdata/testdata.json";
+    const envPath = path.resolve(__dirname, "..", ".env");
+    dotenv.config({ path: envPath });
 
 
-export type Shop = {
-    login    : LoginPage;
-    dashboard: DashboardPage;
-    cart     : CartPage;
-    payment  : PaymentPage;
-    data     : TestData;
-    credentials: { email: string; password: string };
+    import { LoginPage } from "../Pages/LoginPage";
+    import { DashboardPage } from "../Pages/DashboardPage";
+    import { CartPage } from "../Pages/CartPage";
+    import { PaymentPage} from "../Pages/PaymentPage"
+    import { AuthApi } from "../API/AuthApi";
+    import { TokenHelper } from "../Utils/ApiHelper";
 
-}
+    // import testdata from "../testdata/testdata.json";
 
-export type TestData = {
-    login:{
-        email:string;
-        password:string
-     };
-    products:string[];
 
-    payment:{
-       CreditCardNumber : string,
-        Cvv     : "564",
-        name    : string,
-        coupon  : string,
-        country : string,
-        suggcountry :string
-    }    
-}
+    export type Shop = {
+        login    : LoginPage;
+        dashboard: DashboardPage;
+        cart     : CartPage;
+        payment  : PaymentPage;
+        data     : TestData;
+        credentials: { userEmail: string; userPassword: string; BASE_URL: string };
+        authApi: AuthApi;
+        tokenHelper: typeof TokenHelper;
 
-const readTestData = (): TestData =>{
-    const filePath = path.resolve(__dirname, "../testdata/testdata.json");
-    return JSON.parse(fs.readFileSync(filePath , "utf8")) as TestData;
+    }
 
-    } ;
+    export type TestData = {
+        
+        products:string[];
 
-export const testData = readTestData();
+        payment:{
+        CreditCardNumber : string,
+            Cvv     : "564",
+            name    : string,
+            coupon  : string,
+            country : string,
+            suggcountry :string
+        }    
+    }
 
-const readCredentials = (): Shop["credentials"] => {
-    const email = process.env.EMAIL;
-    const password = process.env.PASSWORD;
+    const readTestData = (): TestData =>{
+        const filePath = path.resolve(__dirname, "../testdata/testdata.json");
+        return JSON.parse(fs.readFileSync(filePath , "utf8")) as TestData;
 
-    if (!email || !password){
-        throw new Error('Set EMAIL and PASSWORD in .env before running the shop test.');
+        } ;
+
+    export const testData = readTestData();
+
+    export const readCredentials = (): Shop["credentials"] => {
+        const userEmail = process.env.EMAIL;
+        const userPassword = process.env.PASSWORD;
+        const BASE_URL = process.env.BASE_URL;
+
+        if (!userEmail || !userPassword || !BASE_URL){
+            throw new Error('Set EMAIL, PASSWORD, and BASE_URL in .env before running the shop test.');
+            }
+            return {userEmail , userPassword, BASE_URL }
         }
-        return {email , password}
-    }
 
-export const test = base.extend<{shop: Shop}>({
-    shop : async ({page} , use)=>{
-        await use({
-            login : new LoginPage(page),
-            dashboard: new DashboardPage(page),
-            cart     : new CartPage(page),
-            payment  : new PaymentPage(page),
-            data     : testData,
-            credentials: readCredentials()
-        })
-    }
-})
+    export const test = base.extend<{shop: Shop}>({
+        shop : async ({page} , use)=>{
+            const credentials = readCredentials();
+            const authApi = await AuthApi.create(credentials.BASE_URL);
 
-export  {expect} from "@playwright/test"; 
+            try {
+                await use({
+                    login : new LoginPage(page),
+                    dashboard: new DashboardPage(page),
+                    cart     : new CartPage(page),
+                    payment  : new PaymentPage(page),
+                    data     : testData,
+                    credentials,
+                    authApi,
+                    tokenHelper: TokenHelper
+                });
+            } finally {
+                await authApi.dispose();
+            }
+        }
+    })
+
+    export  {expect , Page} from "@playwright/test"; 
