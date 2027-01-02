@@ -13,6 +13,6 @@ export class CartPage{
 
 
     async checkout(){
-        await this.checkoutBtn.click();
+        await this.checkoutBtn.clear;
     }
 }
